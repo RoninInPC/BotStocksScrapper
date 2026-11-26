@@ -5,12 +5,13 @@ import (
 	"BotStocksScrapper/internal/repository/logBase"
 	"BotStocksScrapper/internal/repository/logBase/implLogBase"
 	"BotStocksScrapper/internal/sender"
-	"BotStocksScrapper/internal/sender/telegram"
+	"BotStocksScrapper/internal/sender/max"
 	"time"
 
 	"BotStocksScrapper/internal/entity"
 	sc "BotStocksScrapper/internal/scrapper"
-	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
+
+	maxbot "github.com/max-messenger/max-bot-api-client-go"
 )
 
 type ScrapperService struct {
@@ -21,7 +22,7 @@ type ScrapperService struct {
 	baseLog       logBase.LogBase
 }
 
-func NewScrapperService(cfg entity.Config, tgClient *tgbotapi.BotAPI, chatID int64) (ScrapperService, error) {
+func NewScrapperService(cfg entity.Config, maxClient *maxbot.Api, chatID int64) (ScrapperService, error) {
 	scrapper, err := sc.InitScrapper(cfg)
 	if err != nil {
 		return ScrapperService{}, err
@@ -30,7 +31,7 @@ func NewScrapperService(cfg entity.Config, tgClient *tgbotapi.BotAPI, chatID int
 	return ScrapperService{
 		stockScrapper: scrapper,
 		stopChan:      make(chan bool),
-		sender:        telegram.NewSender(tgClient, chatID),
+		sender:        max.NewMaxSender(maxClient, chatID),
 		logger:        cfg.Logger,
 		baseLog:       implLogBase.NewRedisRepository(implLogBase.NewRedisClient(cfg.RedisLog), hash.Nothing),
 	}, nil

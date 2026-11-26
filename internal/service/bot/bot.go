@@ -1,13 +1,13 @@
 package bot
 
 import (
-	"BotStocksScrapper/internal/telegram"
+	"BotStocksScrapper/internal/max"
 )
 
 type BotService struct {
-	TelegramBot *telegram.TelegramBot
+	MaxBot *max.MaxBot
 }
 
 func (botService *BotService) Work() {
-	botService.TelegramBot.Work()
+	botService.MaxBot.Work()
 }

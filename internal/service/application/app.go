@@ -10,16 +10,16 @@ import (
 
 	"BotStocksScrapper/config"
 	"BotStocksScrapper/internal/entity"
+	"BotStocksScrapper/internal/max"
 	"BotStocksScrapper/internal/service/bot"
 	"BotStocksScrapper/internal/service/cron"
 	"BotStocksScrapper/internal/service/scrapper"
-	"BotStocksScrapper/internal/telegram"
 
 	"github.com/sirupsen/logrus"
 )
 
 type App struct {
-	TgService       bot.BotService
+	MaxService      bot.BotService
 	ScrapperService scrapper.ScrapperService
 	CronService     cron.Service
 	Config          entity.Config
@@ -52,15 +52,15 @@ func NewApp() (*App, error) {
 	app.logger = app.Config.Logger
 
 	// Инициализируем сервис телеграм бота
-	app.TgService = bot.BotService{}
-	bot, err := telegram.InitBot(app.Config.TgToken, app.Config.AdminId)
+	app.MaxService = bot.BotService{}
+	bot, err := max.InitMaxBot(app.Config.TgToken, app.Config.AdminId)
 	if err != nil {
 		return nil, err
 	}
-	app.TgService.TelegramBot = bot
+	app.MaxService.MaxBot = bot
 
 	// Инициализируем скраппер
-	app.ScrapperService, err = scrapper.NewScrapperService(app.Config, app.TgService.TelegramBot.BotApi, app.Config.ChatID)
+	app.ScrapperService, err = scrapper.NewScrapperService(app.Config, app.MaxService.MaxBot.BotApi, app.Config.ChatID)
 	if err != nil {
 		return nil, err
 	}
@@ -81,5 +81,5 @@ func NewApp() (*App, error) {
 func (a *App) Work() {
 	go a.ScrapperService.Work()
 	go a.CronService.Work()
-	a.TgService.Work()
+	a.MaxService.Work()
 }
